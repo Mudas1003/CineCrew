@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from pathlib import Path
 from contextlib import contextmanager
@@ -5,8 +6,8 @@ from contextlib import contextmanager
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATA_DIR = BASE_DIR / "data"
-DOCUMENTS_DIR = BASE_DIR / "documents"
+DATA_DIR = Path(os.environ.get("CINECREW_DATA_DIR") or BASE_DIR / "data").expanduser().resolve()
+DOCUMENTS_DIR = Path(os.environ.get("CINECREW_DOCUMENTS_DIR") or (DATA_DIR / "documents" if os.getenv("CINECREW_DATA_DIR") else BASE_DIR / "documents")).expanduser().resolve()
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)

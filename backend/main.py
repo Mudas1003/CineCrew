@@ -1,5 +1,7 @@
 from core.local_config import load_local_config
 load_local_config()
+from core.deployment import allowed_origins, validate_deployment
+validate_deployment()
 
 import time
 import asyncio
@@ -41,16 +43,21 @@ async def startup_database():
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins(),
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 generation_lock = asyncio.Lock()
+
+
+@app.get("/healthz", include_in_schema=False)
+def healthz():
+    from core.database import get_db
+    with get_db() as db:
+        db.execute("SELECT 1").fetchone()
+    return {"status": "ok"}
 
 
 @app.get("/")

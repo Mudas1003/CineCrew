@@ -1,13 +1,17 @@
 import os, json, threading
 from pathlib import Path
 PROFILES = {"quick", "balanced", "professional"}
-PATH = Path(__file__).resolve().parent.parent / "data" / "ai_settings.json"
+from core.database import DATA_DIR
+PATH = DATA_DIR / "ai_settings.json"
 MODELS = {"qwen2.5:1.5b", "qwen2.5:3b"}
 PROVIDERS = {"ollama", "gemini", "groq", "openrouter"}
 GROUPS = ("writing", "direction", "cinematography", "production", "other")
 LOCK = threading.RLock()
 def settings():
     result = {"default_model": os.getenv("CINECREW_MODEL", "qwen2.5:1.5b"), "creative_model": os.getenv("CINECREW_CREATIVE_MODEL", "qwen2.5:1.5b"), "routes": {}}
+    model = os.getenv("CINECREW_GEMINI_MODEL")
+    if model:
+        result["routes"] = validate_routes({g: {"provider": "gemini", "model": model} for g in GROUPS})
     try:
         saved = json.loads(PATH.read_text(encoding="utf-8"))
         for k in ("default_model", "creative_model"):

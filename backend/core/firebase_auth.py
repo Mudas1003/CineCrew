@@ -1,4 +1,6 @@
 import os
+import json
+from core.deployment import allowed_origins
 from pathlib import Path
 from datetime import timedelta
 from contextvars import ContextVar
@@ -19,8 +21,16 @@ def admin(uid):
 
 def initialize():
     if not firebase_admin._apps:
-        path = Path(__file__).resolve().parent.parent / "firebase-service-account.json"
-        firebase_admin.initialize_app(credentials.Certificate(str(path)), {"projectId":"cinecrew-95dda"})
+        raw = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON")
+        path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS") or str(Path(__file__).resolve().parent.parent / "firebase-service-account.json")
+        project = os.getenv("FIREBASE_PROJECT_ID", "cinecrew-95dda")
+        try:
+            credential = credentials.Certificate(json.loads(raw) if raw else path)
+            if credential.project_id != project:
+                raise ValueError("Firebase project mismatch")
+        except Exception:
+            raise RuntimeError("Firebase service account configuration is invalid or missing") from None
+        firebase_admin.initialize_app(credential, {"projectId": project})
     with get_db() as db:
         cols = {r[1] for r in db.execute("PRAGMA table_info(projects)")}
         if "owner_uid" not in cols:
@@ -44,8 +54,7 @@ async def guard(request, call_next):
         return await call_next(request)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         origin = request.headers.get("origin")
-        allowed = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"}
-        allowed.update(x.strip() for x in os.getenv("CINECREW_ALLOWED_ORIGINS", "").split(",") if x.strip())
+        allowed = allowed_origins()
         if origin not in allowed:
             return JSONResponse({"detail":"Origin not allowed"},403)
     if path in ("/api/session/login", "/api/session/logout"):
@@ -84,7 +93,7 @@ def login(value: Login):
 
 @router.post("/logout")
 def logout():
-    response=JSONResponse({"ok":True}); response.delete_cookie(COOKIE,path="/"); return response
+    response=JSONResponse({"ok":True}); response.delete_cookie(COOKIE,path="/",secure=os.getenv("CINECREW_SECURE_COOKIE")=="1",httponly=True,samesite="lax"); return response
 
 class Workspace(BaseModel):
     project_id: str | None = None
