@@ -5,11 +5,11 @@ import React,{useEffect,useState} from 'react';
 import './DocumentationCentre.css';
 const groups={screenplay:'Creative',director_treatment:'Creative',shot_list:'Creative',lighting_diagrams:'Creative',production_plan:'Production',schedule:'Production',crew_directory:'Production',bookings:'Production',budget:'Finance',payments:'Finance',agreement:'Legal',call_sheet:'Production',custom:'Custom',storyboard:'Creative'};
 export default function DocumentationCentre({production}){
- const base=`http://localhost:8000/api/projects/${production.id}/documents`;
+ const base=`/api/projects/${production.id}/documents`;
  const [tab,setTab]=useState('Library');
  const [loaded,setLoaded]=useState(false);
  const [docs,setDocs]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[search,setSearch]=useState(''),[group,setGroup]=useState('All'),[selected,setSelected]=useState(null),[versions,setVersions]=useState([]),[preview,setPreview]=useState(''),[file,setFile]=useState(null),[title,setTitle]=useState(''),[notes,setNotes]=useState('');
- async function request(path='',options={}){let r;try{r=await fetch(base+path,options)}catch{throw Error("Cannot reach CineCrew backend at http://localhost:8000. Start FastAPI and click Refresh.")} if(!r.ok){let e;try{e=await r.json()}catch{} throw Error(typeof e?.detail==='string'?e.detail:`Request failed (${r.status})`)} return r.json()}
+ async function request(path='',options={}){let r;try{r=await fetch(base+path,options)}catch{throw Error("Cannot reach CineCrew backend at . Start FastAPI and click Refresh.")} if(!r.ok){let e;try{e=await r.json()}catch{} throw Error(typeof e?.detail==='string'?e.detail:`Request failed (${r.status})`)} return r.json()}
  async function refresh(){const result=await request();setDocs(result.documents||[]);setLoaded(true)}
  async function run(fn){setBusy(true);setError('');setNotice('');try{await fn()}catch(e){setError(e.message)}finally{setBusy(false)}}
  async function sync(){await request('/sync',{method:'POST'});await refresh();await request('/reports/sync',{method:'POST'});await refresh();setNotice('Approved documents and live report snapshots synchronized.')}

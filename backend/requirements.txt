@@ -8,3 +8,5 @@ langchain-ollama==1.2.0
 langgraph==1.2.24
 reportlab==5.1.2
 pillow==13.0.0
+
+firebase-admin

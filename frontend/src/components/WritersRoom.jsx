@@ -15,7 +15,7 @@ function SceneOutline({outline}){return <div className="wr-editorial">{(outline|
 const types=['action','character','dialogue','parenthetical','camera','transition'];
 export default function WritersRoom(props){return <WritersRoomInner key={props.production.id} {...props}/>;}
 function WritersRoomInner({production,onApproved}){
- const base=`http://localhost:8000/api/projects/${production.id}`;
+ const base=`/api/projects/${production.id}`;
  const [script,S]=useState(null),[versions,V]=useState([]),[selected,N]=useState(1),[tab,T]=useState('Screenplay'),[busy,B]=useState('Loading'),[error,E]=useState(''),[draft,D]=useState(null),[feedback,F]=useState(''),[history,H]=useState([]),[author,A]=useState(''),[format,Q]=useState('literary'),[historical,J]=useState(null),[comparison,C]=useState(null),[from,U]=useState('1'),[to,W]=useState('1'),[elapsed,L]=useState(0);
  const [instructions,setInstructions]=useState('');
  const [job,setJob]=useState(null),[mode,setMode]=useState('professional');

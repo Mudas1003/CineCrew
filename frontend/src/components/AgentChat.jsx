@@ -11,7 +11,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "./AgentChat.css";
 
-const API = "http://localhost:8000";
+const API = "";
 
 const suggestions = {
   screenwriter: [

@@ -526,3 +526,16 @@ app.include_router(ai_settings_router)
 
 from routes.visual_storyboard import router as visual_storyboard_router
 app.include_router(visual_storyboard_router)
+
+from core.firebase_auth import router as session_router, initialize as initialize_firebase, guard
+app.include_router(session_router)
+app.router.add_event_handler("startup", initialize_firebase)
+app.middleware("http")(guard)
+
+from core.project_sync import router as recovery_router, initialize_sync, shutdown_sync
+app.include_router(recovery_router)
+app.router.add_event_handler("startup", initialize_sync)
+app.router.add_event_handler("shutdown", shutdown_sync)
+
+from core.usage import router as allowances_router
+app.include_router(allowances_router)

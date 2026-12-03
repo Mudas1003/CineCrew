@@ -19,7 +19,7 @@ import {
 
 import "./StoryboardStudio.css";
 
-const API = "http://localhost:8000";
+const API = "";
 
 export default function StoryboardStudio({ production }) {
   const storageKey = `cinecrew-storyboard-${production?.id || "general"}`;

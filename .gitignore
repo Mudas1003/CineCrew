@@ -44,3 +44,16 @@ upgrade_backup_*/
 AM028_TEST_CHECKLIST.md
 README_AM029_033.md
 INSTALL.txt
+# Firebase private credentials
+firebase-service-account.json
+*-firebase-adminsdk-*.json
+
+firebase-service-account.json
+*-firebase-adminsdk-*.json
+
+# Firebase security
+firebase-service-account.json
+*-firebase-adminsdk-*.json
+secrets/
+*.pem
+*.key

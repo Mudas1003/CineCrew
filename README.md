@@ -1,50 +1,108 @@
-# CineCrew
+# 🎬 CineCrew — AI-Powered Filmmaking Studio
 
-**From story idea to production-ready planning — one AI-assisted filmmaking workspace.**
+**From the first idea to the final take.**
 
-CineCrew is a local-first, single-user production studio for independent filmmakers. It combines specialized AI departments with human approval gates, editable deliverables and persistent project records. Built with React, FastAPI, SQLite and configurable AI providers.
+CineCrew is an AI-powered, multi-agent filmmaking and production management platform designed to help independent filmmakers manage their creative and production workflows within a single workspace.
 
-## Features
+## Key Features
 
-| Workspace | Capabilities |
+- **Writers' Room:** Screenplay generation, scene-level revisions, screenplay formatting, version management and PDF exports.
+- **Director's Desk:** Creative treatments, character performances, blocking, costumes and visual direction.
+- **Cinematography Studio:** Professional shot lists, camera planning, equipment recommendations and lighting diagrams.
+- **Visual Storyboard:** AI-generated storyboard frames and visual pre-production planning.
+- **Producer's Office:** Budget allocation, cast and crew management, payments, bookings, shooting schedules and production tasks.
+- **Documentation Centre:** Production agreements, call sheets, reports and downloadable documents.
+- **AI Email Composer:** Professional production correspondence.
+- **Google Authentication:** Firebase-powered sign-in and user-specific workspaces.
+- **Project Persistence:** SQLite storage, Firestore recovery snapshots and workspace resume.
+- **AI Usage Management:** Individual and global generation allowances.
+
+## Technology Stack
+
+| Layer | Technology |
 |---|---|
-| Writers’ Room | Story bible, scene outline, screenplay generation, scene revisions, import and PDF export |
-| Director’s Desk | Creative vision, performance, blocking, costume and set direction |
-| Cinematography | Shot lists, technical plans, equipment and lighting diagrams |
-| Storyboard | Shot-linked visual frames, manual uploads and Pollinations image generation |
-| Producer’s Office | INR budgets, cast and crew, bookings, tasks, schedules and payment records |
-| Documentation | Budget reports, agreements, call sheets, custom documents and email drafts |
-| AI Settings | Department routing, model tests, optional fallback and usage tracking |
+| Frontend | React, JavaScript, Vite, CSS |
+| Backend | Python, FastAPI |
+| AI orchestration | LangGraph |
+| Text generation | Google Gemini |
+| Image generation | Pollinations AI |
+| Optional local inference | Ollama |
+| Primary database | SQLite |
+| Authentication | Firebase Authentication |
+| Recovery storage | Firebase Firestore |
+| PDF generation | ReportLab |
 
-## Workflow
+## Production Workflow
 
-```mermaid
-flowchart LR
- A[Project brief] --> B[Writers Room]
- B -->|Approve| C[Director Desk]
- C -->|Approve| D[Cinematography]
- D -->|Approve| E[Producer Office]
- D --> F[Visual storyboard]
- E -->|Approve| G[Documentation]
- G --> H[PDFs and email drafts]
+Story Concept → Screenplay → Director's Treatment → Cinematography → Visual Storyboard → Production Management → Documentation
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.13
+- Node.js 24.12 or newer
+- Git
+- Firebase project with Google Authentication and Firestore
+- Gemini API credentials
+- Pollinations API credentials
+
+### Backend Setup
+
+```bash
+cd backend
+python -m venv venv
 ```
 
-## Technology
+Activate the virtual environment on Windows:
 
-React 19, Vite 8, JavaScript, CSS, Lucide, Recharts; Python 3.13, FastAPI, Pydantic, SQLite, LangGraph (legacy orchestration), HTTPX, ReportLab and Pillow. Gemini is the recommended text provider; Pollinations is the recommended image provider. Ollama is optional.
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
-## Getting started
+Install dependencies:
 
-See [Installation](INSTALLATION.md) for Windows setup, [Architecture](ARCHITECTURE.md) for design, [API](API.md) for endpoint discovery and [Security](SECURITY.md) for deployment boundaries.
+```bash
+python -m pip install -r requirements.txt
+```
 
-## Release verification
+Configure the backend environment using `.env.local.example` and your own Firebase service account credentials.
 
-On the developer's Windows environment: production build succeeded in 13.29 seconds; npm audit and pip-audit reported no known vulnerabilities after updating pip; Python compilation and dependency checks passed. Main JS chunk: 555.33 kB minified (174.78 kB gzip), with separate department chunks. These are historical observations, not guaranteed benchmarks. Manual stability testing was reported complete; no automated end-to-end coverage claim is made.
+Start the backend:
 
-## Limitations
+```bash
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
 
-Local single-user application, not a hardened public service. AI output requires human review; provider quotas and costs vary. Runtime estimates are approximate. Agreement templates need legal review. Payments and bookings are records, not transactions. Gmail drafts require manual attachments and sending. Remote cancellation may not stop provider-side processing.
+### Frontend Setup
 
-## License
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-No license is granted by this documentation. The repository owner must choose a license before offering reuse rights.
+Configure the Firebase web application credentials in `frontend/.env.local`.
+
+Open `http://localhost:5173`.
+
+## Security
+
+Private API keys and Firebase administrative credentials must remain outside version control. Backend authentication and project ownership checks protect user-specific production records.
+
+## Current Limitations
+
+- AI generation depends on provider availability and usage quotas.
+- Firestore recovery currently supports compatible text-based production records.
+- Binary asset recovery and comprehensive department editor autosave remain under development.
+- Generated legal documents require professional review before execution.
+
+## Vision
+
+CineCrew aims to make professional filmmaking tools more accessible to independent filmmakers by bringing creative development, visual planning and production management into a unified AI-assisted workspace.
+
+---
+
+**CineCrew V1.0**
+
+Built for filmmakers. Powered by AI.

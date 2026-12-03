@@ -3,7 +3,7 @@ import './EmailComposer.css';
 const blank=()=>({sender_name:'',sender_title:'',recipient:'',email:'',purpose:'Send an agreement',tone:'Professional',instructions:'',document_ids:[],subject:'',body:''});
 const purposes=['Send an agreement','Share call sheet','Casting invitation','Crew onboarding','Payment confirmation','Location permission','Equipment booking','Meeting request','Custom email'];
 export default function EmailComposer({production}){
- const base=`http://localhost:8000/api/projects/${production.id}`;
+ const base=`/api/projects/${production.id}`;
  const [form,setForm]=useState(blank),[id,setId]=useState(null),[people,setPeople]=useState([]),[docs,setDocs]=useState([]),[drafts,setDrafts]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const field=(k,v)=>setForm(f=>({...f,[k]:v}));
  async function request(path,method='GET',body){const r=await fetch(base+'/emails'+path,{method,...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const result=await r.json();if(!r.ok)throw Error(typeof result.detail==='string'?result.detail:`Request failed (${r.status})`);return result;}

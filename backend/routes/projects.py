@@ -1,4 +1,5 @@
 import uuid
+from core.firebase_auth import uid_context
 
 from fastapi import APIRouter, HTTPException
 
@@ -67,9 +68,13 @@ def fetch_project(db, project_id):
 @router.post("", status_code=201)
 async def create_project(request: CreateProjectRequest):
 
+    owner_uid = uid_context.get()
     project_id = str(uuid.uuid4())
 
     with get_db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT count(*) FROM projects WHERE owner_uid=? AND date(created_at)=date('now')", (owner_uid,)).fetchone()[0] >= 5:
+            raise HTTPException(429,"Daily production creation limit reached (UTC).")
 
         db.execute(
             """
@@ -83,9 +88,9 @@ async def create_project(request: CreateProjectRequest):
                 production_type,
                 screenplay_language,
                 dialogue_language,
-                creative_instructions
+                creative_instructions, owner_uid
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 project_id,
@@ -97,7 +102,7 @@ async def create_project(request: CreateProjectRequest):
                 request.production_type,
                 request.screenplay_language,
                 request.dialogue_language,
-                request.creative_instructions
+                request.creative_instructions, owner_uid
             )
         )
 
@@ -143,8 +148,9 @@ async def list_projects():
             """
             SELECT id
             FROM projects
+            WHERE owner_uid = ?
             ORDER BY created_at DESC
-            """
+            """, (uid_context.get(),)
         ).fetchall()
 
         result = [

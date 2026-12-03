@@ -25,7 +25,7 @@ import {
 import "./CinematographyDesk.css";
 import LightingStudio from "./LightingStudio";
 
-const API = "http://localhost:8000";
+const API = "";
 
 const FIELDS = [
   ["shot_size", "Shot Size"],

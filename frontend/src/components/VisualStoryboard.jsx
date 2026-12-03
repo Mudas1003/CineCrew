@@ -1,6 +1,6 @@
 import React, {useEffect,useState} from 'react';
 import './VisualStoryboard.css';
-const API='http://localhost:8000';
+const API='';
 export default function VisualStoryboard({production}) {
  const base=`${API}/api/projects/${encodeURIComponent(production.id)}/visual-storyboard`;
  const [data,setData]=useState(null),[config,setConfig]=useState(null),[scene,setScene]=useState(null),[busy,setBusy]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[tab,setTab]=useState('frames'),[drafts,setDrafts]=useState({}),[dirty,setDirty]=useState(false),[hist,setHist]=useState({});

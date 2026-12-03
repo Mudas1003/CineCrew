@@ -1,3 +1,4 @@
+import RecoveryPanel from './RecoveryPanel';
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import {
@@ -42,7 +43,7 @@ function WorkspaceLoading() {
   return <div className="draft-note" role="status" aria-live="polite">Loading workspace…</div>;
 }
 
-const API = "http://localhost:8000";
+const API = "";
 const keys = ["screenwriter", "director", "cinematographer", "producer"];
 const fields = ["screenplay", "direction", "cinematography", "production"];
 const pages = ["Writers' Room", "Director's Desk", "Cinematography", "Budget"];
@@ -95,10 +96,10 @@ const agents = [
   },
 ];
 
-export default function App() {
+export default function App({session, logout}) {
   const [active, setActive] = useState(() => {
     try {
-      const saved = localStorage.getItem("cinecrew-active-workspace");
+      const saved = session.workspace.page;
       return [...navigation.map(item => item.name).filter(name => name !== "New Production"), "Settings", "Production Workspace"].includes(saved) ? saved : "Overview";
     } catch { return "Overview"; }
   });
@@ -108,22 +109,26 @@ export default function App() {
 
   const [projects, setProjects] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("cinecrew-projects")) || [];
+      return [];
     } catch {
       return [];
     }
   });
 
-  const [title, setTitle] = useState("");
-  const [story, setStory] = useState("");
-  const [budget, setBudget] = useState("");
-  const [genre, setGenre] = useState("Drama");
-  const [runtime,setRuntime]=useState(5);
-  const [productionType,setProductionType]=useState("Short Film");
-  const [screenplayLanguage,setScreenplayLanguage]=useState("English");
-  const [dialogueLanguage,setDialogueLanguage]=useState("Hindi and Hinglish");
-  const [instructions,setInstructions]=useState("");
-  useEffect(()=>{fetch(`${API}/api/projects`).then(async r=>{if(!r.ok) throw Error("Could not load database projects");return r.json()}).then(d=>setProjects(old=>[...old.filter(p=>typeof p.id==="number"),...d.data])).catch(e=>setError(e.message));},[]);
+  const draftKey = `cinecrew:new-production:${session.uid}`;
+  const [savedDraft] = useState(()=>{try{return JSON.parse(localStorage.getItem(draftKey)||"{}")||{}}catch{return {}}});
+  const [title, setTitle] = useState(savedDraft.title || "");
+  const [story, setStory] = useState(savedDraft.story ?? "");
+  const [budget, setBudget] = useState(savedDraft.budget ?? "");
+  const [genre, setGenre] = useState(savedDraft.genre ?? "Drama");
+  const [runtime,setRuntime]=useState(savedDraft.runtime ?? 5);
+  const [productionType,setProductionType]=useState(savedDraft.productionType ?? "Short Film");
+  const [screenplayLanguage,setScreenplayLanguage]=useState(savedDraft.screenplayLanguage ?? "English");
+  const [dialogueLanguage,setDialogueLanguage]=useState(savedDraft.dialogueLanguage ?? "Hindi and Hinglish");
+  const [instructions,setInstructions]=useState(savedDraft.instructions ?? "");
+  useEffect(()=>{fetch(`${API}/api/projects`).then(async r=>{if(!r.ok) throw Error("Could not load database projects");return r.json()}).then(d=>setProjects(d.data)).catch(e=>setError(e.message));},[]);
+
+  useEffect(()=>{try{localStorage.setItem(draftKey,JSON.stringify({title,story,budget,genre,runtime,productionType,screenplayLanguage,dialogueLanguage,instructions}))}catch{}},[draftKey,title,story,budget,genre,runtime,productionType,screenplayLanguage,dialogueLanguage,instructions]);
 
   function navigate(name) {
     if (name === "New Production") {
@@ -134,7 +139,7 @@ export default function App() {
   }
 
   const [projectId, setProjectId] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("cinecrew-selected-project")); }
+    try { return session.workspace.project_id; }
     catch { return null; }
   });
   const [running, setRunning] = useState(false);
@@ -142,21 +147,13 @@ export default function App() {
   const [error, setError] = useState("");
   const lock = useRef(false);
   const current = projects.find(p => p.id === projectId) || projects[projects.length - 1];
-  useEffect(() => {
-    try { localStorage.setItem("cinecrew-active-workspace", active); } catch {}
-  }, [active]);
-  useEffect(() => {
-    try { localStorage.setItem("cinecrew-selected-project", JSON.stringify(projectId)); } catch {}
-  }, [projectId]);
+  const [saveState,setSaveState]=useState('Saved');
+  useEffect(()=>{let live=true;setSaveState('Saving…');const timer=setTimeout(async()=>{try{const r=await fetch('/api/session/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({project_id:projectId||null,page:active})});if(!r.ok)throw Error();const d=await r.json();if(live)setSaveState(d.synced?'Saved / synced':'Saved locally / sync pending')}catch{if(live)setSaveState('Save failed')}} ,350);return()=>{live=false;clearTimeout(timer)}},[active,projectId]);
   useEffect(() => {
     const selected = document.querySelector(".sidebar nav .nav-item.active");
     selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [active, collapsed]);
 
-  useEffect(() => {
-    try { localStorage.setItem("cinecrew-projects", JSON.stringify(projects)); }
-    catch { setError("Could not save locally. Download your report to keep it."); }
-  }, [projects]);
   useEffect(() => {
     let alive = true;
     let timer;
@@ -331,12 +328,13 @@ export default function App() {
           <div className="navbar-right">
             <span className="edition">STUDIO EDITION</span>
             <Bell size={19} strokeWidth={1.5} />
-            <div className="avatar">C</div>
+            <span className="cc-save">{saveState}</span><button onClick={logout}>Sign out</button>
           </div>
         </header>
 
         <div className="dashboard">
 
+          {active === "Settings" && <RecoveryPanel session={session} onRestore={async()=>{const r=await fetch(`${API}/api/projects`);if(r.ok)setProjects((await r.json()).data)}} />}
           {active === "Overview" ? (
             <>
               {/* HERO SECTION */}
@@ -517,7 +515,7 @@ export default function App() {
                 )}
               </section>
             </>
-          ) : active === "Settings" ? <Suspense fallback={<WorkspaceLoading />}> <AISettings /> </Suspense> : current && (active === "Production Workspace" || active === "Producer's Office" || pages.includes(active) || active === "Schedule" || active === "Storyboard" || active === "Documentation") ? (
+          ) : active === "Settings" && !session.admin ? <p>AI settings are managed by the administrator.</p> : active === "Settings" ? <Suspense fallback={<WorkspaceLoading />}> <AISettings /> </Suspense> : current && (active === "Production Workspace" || active === "Producer's Office" || pages.includes(active) || active === "Schedule" || active === "Storyboard" || active === "Documentation") ? (
             <section className="live-workspace">
               <div className="section-heading"><div><span className="eyebrow">PRODUCTION WORKSPACE</span><h2>{current.title}</h2><p>{current.genre} · ₹{current.budget || 0}</p></div><button className="outline-button" onClick={() => setActive("Overview")}>Back to overview</button></div>
               <label className="eyebrow">SELECT PRODUCTION</label>

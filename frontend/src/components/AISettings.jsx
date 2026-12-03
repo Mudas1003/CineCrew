@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from "react";
 import "./AISettings.css";
-const URL=(import.meta.env.VITE_API_BASE_URL||"http://localhost:8000")+"/api/ai-settings";
+const URL=(import.meta.env.VITE_API_BASE_URL||"")+"/api/ai-settings";
 const groups={writing:"Writers’ Room",direction:"Director’s Desk",cinematography:"Cinematography & storyboard",production:"Producer’s Office",other:"Other AI tasks"};
 const providers=["ollama","gemini","groq","openrouter"];
 function UsagePanel(){

@@ -19,7 +19,7 @@ import {
 
 import "./DirectorsDesk.css";
 
-const API = "http://localhost:8000";
+const API = "";
 
 function formatLabel(value) {
   return value
