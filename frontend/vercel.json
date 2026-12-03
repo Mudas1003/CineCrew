@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://cinecrew-backend-rtjl.onrender.com/api/:path*"
+    }
+  ]
+}
