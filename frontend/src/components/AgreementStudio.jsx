@@ -1,0 +1,19 @@
+import React,{useState,useRef} from 'react';
+import './AgreementStudio.css';
+const types=['Production Agreement','Actor Agreement','Crew Agreement','Director Agreement','Location Agreement','Equipment Rental Agreement','Non-Disclosure Agreement','Appearance Release','Music Rights Agreement'];
+export default function AgreementStudio({docs,request,refresh,run,busy,open,pdf}){
+ const [heading,H]=useState(types[0]),[first,F]=useState(''),[second,S]=useState(''),[editing,E]=useState(null);
+ const form=useRef(null);
+ const [details,Q]=useState({});
+ const detailFields=["company", "first_address", "second_address", "execution_date", "engagement_dates", "remuneration", "deliverables"];
+ const agreements=docs.filter(d=>d.document_type==='agreement'&&[1,2].includes(d.content?.template_version));
+ function load(d,duplicate=false){H(types.includes(d.content.heading)?d.content.heading:types[0]);F(d.content.first_party);S(duplicate?'':d.content.second_party);E(duplicate?null:d);Q(duplicate?{...d.content.engagement,second_address:""}:d.content.engagement||{});form.current?.scrollIntoView({behavior:'smooth',block:'center'})}
+ function reset(){H(types[0]);F('');S('');E(null);Q({})}
+ function submit(e){e.preventDefault();run(async()=>{const d=await request(editing?`/agreements/${editing.id}`:'/agreements/create',{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...details,heading,first_party:first,second_party:second,expected_version:editing?.version??null})});await refresh();reset();await open(d);await pdf(d)})}
+ return <article className="cc-agreement"><div className="ag-head"><div><small>LEGAL & CONTRACTS</small><h2>Agreement Studio</h2><p>Prepare and manage production contracts.</p></div><span className="ag-count">{agreements.length} agreements</span></div>
+ <form ref={form} onSubmit={submit} className="ag-form"><div className="ag-fields"><label className="ag-wide">Agreement type<select value={heading} onChange={e=>H(e.target.value)}>{types.map(t=><option key={t}>{t}</option>)}</select></label><label>First party name<input required maxLength={200} placeholder="Production company / representative" value={first} onChange={e=>F(e.target.value)}/></label><label>Second party name<input required maxLength={200} placeholder="Individual / company" value={second} onChange={e=>S(e.target.value)}/></label></div>
+ <div className="ag-fields">{detailFields.map(k=><label key={k}>{k.replaceAll("_"," ")}<textarea maxLength={2000} value={details[k]||""} onChange={e=>Q(v=>({...v,[k]:e.target.value}))}/></label>)}</div>
+ <div className="ag-paper"><small>PRODUCTION CONTRACT / DRAFT</small><h3>{heading}</h3><p>Between {first||'First Party'} and {second||'Second Party'}</p><div className="ag-signatures">{[first||'First Party',second||'Second Party'].map((n,i)=><div key={i}><strong>{n}</strong><span>Signature · Date</span></div>)}</div></div>
+ <p className="ag-legal">India-oriented draft. Complete the applicable commercial and rights schedules and obtain legal review before signing.</p><div className="ag-actions"><button className="ag-primary" disabled={busy||!first.trim()||!second.trim()}>{editing?'Save new version':'Create agreement & preview'}</button><button type="button" onClick={reset}>{editing?'Cancel edit':'Clear'}</button></div></form>
+ <div className="ag-list"><h3>Saved agreements</h3>{!agreements.length&&<p>No agreements created yet.</p>}{agreements.map(d=><div className="ag-record" key={d.id}><div><strong>{d.title} — {d.content.second_party}</strong><p>Version {d.version} · {d.status}</p></div><div className="ag-actions"><button disabled={busy} onClick={()=>load(d)}>Edit</button><button disabled={busy} onClick={()=>load(d,true)}>Duplicate</button><button disabled={busy} onClick={()=>run(async()=>{await open(d);await pdf(d)})}>Preview</button><button disabled={busy} onClick={()=>run(()=>pdf(d,true))}>PDF</button></div></div>)}</div></article>
+}

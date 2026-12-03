@@ -1,0 +1,11 @@
+"""Load local secrets before AI modules import; environment takes precedence."""
+import os
+from pathlib import Path
+
+def load_local_config():
+    path=Path(__file__).resolve().parent.parent / '.env.local'
+    if not path.exists(): return
+    allowed={'GEMINI_API_KEY','POLLINATIONS_API_KEY','GROQ_API_KEY','OPENROUTER_API_KEY','HF_TOKEN','CINECREW_GEMINI_MODEL'}
+    for line in path.read_text(encoding='utf-8-sig').splitlines():
+        key,sep,value=line.partition('=')
+        if sep and key.strip() in allowed and value.strip(): os.environ.setdefault(key.strip(),value.strip().strip('"').strip("'"))

@@ -1,0 +1,46 @@
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+# Local records
+backend/data/
+*.db
+*.db-*
+*.sqlite*
+# Frontend
+node_modules/
+dist/
+.vite/
+# Backups and exports
+*.bak
+*.bak.*
+*.backup
+*.backup.*
+*.zip
+*.pdf
+*.log
+*.tmp
+# Editors
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Development backup directories
+backup_*/
+upgrade_backup_*/
+*.backup
+*.backup.*
+*.bak
+*.bak.*
+
+# Old amendment documentation
+AM028_TEST_CHECKLIST.md
+README_AM029_033.md
+INSTALL.txt
